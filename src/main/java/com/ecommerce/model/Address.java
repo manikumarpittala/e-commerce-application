@@ -10,12 +10,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Builder
 @Table(name="addresses")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Address {
@@ -25,8 +29,8 @@ public class Address {
 	    private Long id;
 	
 	    @ManyToOne(fetch = FetchType.LAZY)
-	    @JoinColumn(name = "user_id", nullable = false)
-	    private User user;
+	    @JoinColumn(name = "users_id", nullable = false)
+	    private User users;
 	
 	    @Column(nullable = false)
 	    private String street;
@@ -43,6 +47,7 @@ public class Address {
 	    @Column(nullable = false)
 	    private String country;
 	
-	    private boolean isDefault;
+	    @Builder.Default
+	    private boolean isDefault= true;
 	    
 	}

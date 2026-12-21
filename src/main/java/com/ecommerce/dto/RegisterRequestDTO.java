@@ -28,6 +28,10 @@ public class RegisterRequestDTO {
 	    @Size(max = 255, message = "Email must not exceed 255 characters")
 	    private String email;
 
+	    @NotNull(message = "Phone Number is required")
+	    @Valid
+	    private String phone;
+	    
 	    @NotBlank(message = "Password is required")
 	    @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters")
 	    @Pattern(
