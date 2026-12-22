@@ -3,10 +3,15 @@ package com.ecommerce.service.impl;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.ecommerce.dao.UserRepository;
+import com.ecommerce.dto.LoginRequestDTO;
+import com.ecommerce.dto.LoginResponseDTO;
 import com.ecommerce.dto.RegisterRequestDTO;
 import com.ecommerce.dto.RegisterResponseDTO;
 import com.ecommerce.dto.ShippingAddressRequestDTO;
@@ -14,6 +19,8 @@ import com.ecommerce.exception.EmailAlreadyExistsException;
 import com.ecommerce.model.Address;
 import com.ecommerce.model.Role;
 import com.ecommerce.model.User;
+import com.ecommerce.security.CustomUserDetails;
+import com.ecommerce.security.JWTService;
 import com.ecommerce.service.AuthService;
 
 @Service
@@ -25,6 +32,11 @@ public class AuthServiceImpl implements AuthService{
 	@Autowired
 	PasswordEncoder passEnco;
 	
+	@Autowired
+	AuthenticationManager authenticationManager;
+	
+	@Autowired
+	JWTService jwtService;
 	
 	@Override
 	public RegisterResponseDTO register(RegisterRequestDTO registerRequest) {
@@ -62,5 +74,25 @@ public class AuthServiceImpl implements AuthService{
                  savedUser.getLastName(),
                  savedUser.getEmail());
      }
+
+
+	@Override
+	public LoginResponseDTO login(LoginRequestDTO loginRequest) {
+          String email = loginRequest.getEmail().trim().toLowerCase();
+          Authentication authentication = authenticationManager.authenticate(
+                  new UsernamePasswordAuthenticationToken(email, loginRequest.getPassword()));
+          CustomUserDetails principal = (CustomUserDetails) authentication.getPrincipal();
+          User user = principal.getUser();
+
+          String token = jwtService.generateToken(user.getEmail());
+
+          return LoginResponseDTO.builder()
+        		                  .token(token)
+        		                  .tokenType("Bearer")
+        		                  .id(user.getId())
+        		                  .email(user.getEmail())
+        		                  .role(user.getRole().name())
+        		                  .build();
+        }
 
 }
