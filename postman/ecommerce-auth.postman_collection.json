@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "Ecommerce - Auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "testEmail", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "protectedPath", "value": "/api/orders" }
+  ],
+  "item": [
+    {
+      "name": "1. Register - success (201)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": { "exec": [
+            "pm.collectionVariables.set('testEmail', 'user' + Date.now() + '@example.com');"
+          ] }
+        },
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+            "const j = pm.response.json();",
+            "pm.test('Has id and email', () => { pm.expect(j.id).to.exist; pm.expect(j.email).to.eql(pm.collectionVariables.get('testEmail')); });",
+            "pm.test('No password in response', () => pm.expect(JSON.stringify(j)).to.not.include('password'));"
+          ] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"9876543210\",\n  \"password\": \"Secret@123\",\n  \"shippingAddress\": {\n    \"street\": \"12 Main Street\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500001\",\n    \"country\": \"India\"\n  }\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "2. Register - duplicate email (409)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"9876543210\",\n  \"password\": \"Secret@123\",\n  \"shippingAddress\": {\n    \"street\": \"12 Main Street\",\n    \"city\": \"Hyderabad\",\n    \"state\": \"Telangana\",\n    \"pincode\": \"500001\",\n    \"country\": \"India\"\n  }\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "3. Register - validation error (400)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Doe\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"9876543210\",\n  \"password\": \"abc\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "4. Login - success (200)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+          "const j = pm.response.json();",
+          "pm.test('Token returned', () => pm.expect(j.token).to.be.a('string').and.not.empty);",
+          "pm.test('Role is CUSTOMER', () => pm.expect(j.role).to.eql('CUSTOMER'));",
+          "pm.collectionVariables.set('token', j.token);"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Secret@123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "5. Login - wrong password (401)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"WrongPass@1\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "6. Login - unknown email (401)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"nobody@example.com\",\n  \"password\": \"Secret@123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "7. Login - blank fields (400)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "8. Protected - with valid token",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Not 401 or 403', () => pm.expect(pm.response.code).to.not.be.oneOf([401, 403]));"
+        ] }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}{{protectedPath}}", "host": ["{{baseUrl}}{{protectedPath}}"] },
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }
+      }
+    },
+    {
+      "name": "9. Protected - no token (401)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ] }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}{{protectedPath}}", "host": ["{{baseUrl}}{{protectedPath}}"] },
+        "auth": { "type": "noauth" }
+      }
+    },
+    {
+      "name": "10. Protected - tampered token (401)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+        ] }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}x" }],
+        "url": { "raw": "{{baseUrl}}{{protectedPath}}", "host": ["{{baseUrl}}{{protectedPath}}"] },
+        "auth": { "type": "noauth" }
+      }
+    }
+  ]
+}
