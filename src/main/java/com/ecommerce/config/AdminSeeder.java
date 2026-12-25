@@ -1,4 +1,4 @@
-package com.ecommerce.controller;
+package com.ecommerce.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
