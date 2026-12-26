@@ -30,4 +30,19 @@ public class GlobalExceptionHandler {
 
 	    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
 	}
+	
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException userNot){
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(Map.of("error",userNot.getMessage()));
+	}
+	
+	@ExceptionHandler(UserStatusAlreadySetException.class)
+	public ResponseEntity<String> handleUserStatusAlreadySet(
+	        UserStatusAlreadySetException ex) {
+
+	    return ResponseEntity
+	            .status(HttpStatus.CONFLICT)
+	            .body(ex.getMessage());
+	}
 }
