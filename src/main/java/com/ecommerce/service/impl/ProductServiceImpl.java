@@ -12,12 +12,13 @@ import com.ecommerce.dto.ProductResponseDTO;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.model.Category;
 import com.ecommerce.model.Product;
+import com.ecommerce.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class ProductServiceImpl {
+public class ProductServiceImpl implements ProductService{
 
 		final ProductRepository productRepo;
 		
@@ -42,6 +43,29 @@ public class ProductServiceImpl {
 	        }
 	
 	        return toDto(productRepo.save(product));
+	    }
+	    
+	    @Transactional
+	    public ProductResponseDTO update(Long id, ProductRequestDTO req) {
+	        Product product = productRepo.findById(id)
+	                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
+
+	        Category category = categoryRepo.findById(req.getCategoryId())
+	                .orElseThrow(() -> new ResourceNotFoundException(
+	                        "Category not found with id " + req.getCategoryId()));
+
+	        product.setName(req.getName().trim());
+	        product.setDescription(req.getDescription());
+	        product.setPrice(req.getPrice());
+	        product.setQuantity(req.getQuantity());
+	        product.setCategory(category);
+
+	        product.getImages().clear();
+	        if (req.getImages() != null) {
+	            product.getImages().addAll(req.getImages());
+	        }
+
+	        return toDto(product);
 	    }
 	
 	    private ProductResponseDTO toDto(Product p) {
