@@ -2,11 +2,14 @@ package com.ecommerce.service.impl;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.dao.CategoryRepository;
 import com.ecommerce.dao.ProductRepository;
+import com.ecommerce.dto.PageResponse;
 import com.ecommerce.dto.ProductRequestDTO;
 import com.ecommerce.dto.ProductResponseDTO;
 import com.ecommerce.exception.ResourceNotFoundException;
@@ -82,5 +85,11 @@ public class ProductServiceImpl implements ProductService{
 	                List.copyOf(p.getImages()),
 	                p.isActive());
 	    }
-	
+	    
+	    @Transactional(readOnly = true)
+	    public PageResponse<ProductResponseDTO> getAll(Pageable pageable) {
+	        Page<ProductResponseDTO> page =
+	           productRepo.findByActiveTrue(pageable).map(this::toDto);
+	             return PageResponse.from(page);
+	    }
 }
