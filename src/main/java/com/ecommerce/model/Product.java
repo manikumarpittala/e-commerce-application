@@ -57,4 +57,8 @@ public class Product {
 	    @Builder.Default
 	    private List<String> images = new ArrayList<>();
 
+	    @Column(nullable = false, columnDefinition = "boolean default true")
+	    @Builder.Default
+	    private boolean active = true;
+	    
 }

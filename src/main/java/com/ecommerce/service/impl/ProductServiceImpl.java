@@ -67,12 +67,20 @@ public class ProductServiceImpl implements ProductService{
 
 	        return toDto(product);
 	    }
+	    
+	    @Transactional
+	    public void delete(Long id) {
+	        Product product = productRepo.findByIdAndActiveTrue(id)
+	                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
+	        product.setActive(false);
+	    }
 	
 	    private ProductResponseDTO toDto(Product p) {
 	        return new ProductResponseDTO(
 	                p.getId(), p.getName(), p.getDescription(), p.getPrice(), p.getQuantity(),
 	                p.getCategory().getId(), p.getCategory().getName(),
-	                List.copyOf(p.getImages()));
+	                List.copyOf(p.getImages()),
+	                p.isActive());
 	    }
 	
 }

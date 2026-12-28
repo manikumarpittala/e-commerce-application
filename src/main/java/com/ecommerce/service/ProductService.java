@@ -7,4 +7,6 @@ public interface ProductService {
 
 	public ProductResponseDTO create(ProductRequestDTO req);
 	
+	public ProductResponseDTO update(Long id, ProductRequestDTO req);
+	
 }

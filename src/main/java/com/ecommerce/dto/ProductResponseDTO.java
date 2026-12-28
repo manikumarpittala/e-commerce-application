@@ -30,4 +30,6 @@ public class ProductResponseDTO {
     
 	private List<String> images;
 	
+	private boolean active;
+	
 }
