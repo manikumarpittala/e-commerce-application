@@ -1,17 +1,26 @@
 package com.ecommerce.service.impl;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.dao.CategoryRepository;
 import com.ecommerce.dao.ProductRepository;
 import com.ecommerce.dto.PageResponse;
 import com.ecommerce.dto.ProductRequestDTO;
 import com.ecommerce.dto.ProductResponseDTO;
+import com.ecommerce.exception.BadRequestException;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.model.Category;
 import com.ecommerce.model.Product;
@@ -91,5 +100,28 @@ public class ProductServiceImpl implements ProductService{
 	        Page<ProductResponseDTO> page =
 	           productRepo.findByActiveTrue(pageable).map(this::toDto);
 	             return PageResponse.from(page);
+	    }
+	    
+	    @Value("${app.upload.dir}")
+	    private String uploadDir;
+
+	    @Transactional
+	    public ProductResponseDTO addImages(Long id, List<MultipartFile> files) throws IOException {
+	        Product product = productRepo.findByIdAndActiveTrue(id)
+	                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
+
+	        Path dir = Paths.get(uploadDir).toAbsolutePath();
+	        Files.createDirectories(dir);
+
+	        for (MultipartFile file : files) {
+	            String type = file.getContentType();
+	            if (type == null || !type.startsWith("image/")) {
+	                throw new BadRequestException("Only image files are allowed");
+	            }
+	            String name = UUID.randomUUID() + "_" + StringUtils.cleanPath(file.getOriginalFilename());
+	            Files.copy(file.getInputStream(), dir.resolve(name));
+	            product.getImages().add("/uploads/" + name);
+	        }
+	        return toDto(product);
 	    }
 }
