@@ -124,4 +124,13 @@ public class ProductServiceImpl implements ProductService{
 	        }
 	        return toDto(product);
 	    }
+	    
+	    @Transactional(readOnly = true)
+	    public PageResponse<ProductResponseDTO> search(String name, Pageable pageable) {
+	        if (name == null || name.trim().isEmpty()) {
+	            throw new BadRequestException("Search text is required");
+	        }
+	        return PageResponse.from(
+	                productRepo.searchByName(name.trim(), pageable).map(this::toDto));
+	    }
 }
