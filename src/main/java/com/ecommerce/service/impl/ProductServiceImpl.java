@@ -133,4 +133,13 @@ public class ProductServiceImpl implements ProductService{
 	        return PageResponse.from(
 	                productRepo.searchByName(name.trim(), pageable).map(this::toDto));
 	    }
+	    
+	    @Transactional(readOnly = true)
+	    public PageResponse<ProductResponseDTO> getByCategory(Long categoryId, Pageable pageable) {
+	        if (!categoryRepo.existsById(categoryId)) {
+	            throw new ResourceNotFoundException("Category not found with id " + categoryId);
+	        }
+	        return PageResponse.from(
+	                productRepo.findByCategoryIdAndActiveTrue(categoryId, pageable).map(this::toDto));
+	    }
 }

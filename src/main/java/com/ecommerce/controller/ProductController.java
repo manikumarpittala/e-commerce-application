@@ -75,4 +75,11 @@ public class ProductController {
 	            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
 	        return productService.search(name, pageable);
 	    }
+	    
+	    @GetMapping("/category/{categoryId}")
+	    public PageResponse<ProductResponseDTO> getByCategory(
+	            @PathVariable Long categoryId,
+	            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+	        return productService.getByCategory(categoryId, pageable);
+	    }
 }

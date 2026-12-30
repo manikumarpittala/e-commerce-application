@@ -23,4 +23,6 @@ public interface ProductService {
 	public ProductResponseDTO addImages(Long id, List<MultipartFile> files) throws IOException ;
 	
 	public PageResponse<ProductResponseDTO> search(String name, Pageable pageable);
+	
+	public PageResponse<ProductResponseDTO> getByCategory(Long categoryId, Pageable pageable);
 }
