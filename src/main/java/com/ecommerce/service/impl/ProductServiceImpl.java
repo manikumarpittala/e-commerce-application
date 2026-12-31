@@ -5,11 +5,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -59,7 +62,7 @@ public class ProductServiceImpl implements ProductService{
 	    
 	    @Transactional
 	    public ProductResponseDTO update(Long id, ProductRequestDTO req) {
-	        Product product = productRepo.findById(id)
+	        Product product = productRepo.findByIdAndActiveTrue(id)
 	                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
 
 	        Category category = categoryRepo.findById(req.getCategoryId())
@@ -98,7 +101,7 @@ public class ProductServiceImpl implements ProductService{
 	    @Transactional(readOnly = true)
 	    public PageResponse<ProductResponseDTO> getAll(Pageable pageable) {
 	        Page<ProductResponseDTO> page =
-	           productRepo.findByActiveTrue(pageable).map(this::toDto);
+	           productRepo.findByActiveTrue(safePageable(pageable)).map(this::toDto);
 	             return PageResponse.from(page);
 	    }
 	    
@@ -131,7 +134,7 @@ public class ProductServiceImpl implements ProductService{
 	            throw new BadRequestException("Search text is required");
 	        }
 	        return PageResponse.from(
-	                productRepo.searchByName(name.trim(), pageable).map(this::toDto));
+	                productRepo.searchByName(name.trim(),safePageable(pageable)).map(this::toDto));
 	    }
 	    
 	    @Transactional(readOnly = true)
@@ -140,6 +143,25 @@ public class ProductServiceImpl implements ProductService{
 	            throw new ResourceNotFoundException("Category not found with id " + categoryId);
 	        }
 	        return PageResponse.from(
-	                productRepo.findByCategoryIdAndActiveTrue(categoryId, pageable).map(this::toDto));
+	                productRepo.findByCategoryIdAndActiveTrue(categoryId, safePageable(pageable)).map(this::toDto));
+	    }
+	    
+	    private static final Set<String> SORTABLE_FIELDS = Set.of("price", "name", "id");
+
+	    private Pageable safePageable(Pageable pageable) {
+	        for (Sort.Order order : pageable.getSort()) {
+	            if (!SORTABLE_FIELDS.contains(order.getProperty())) {
+	                throw new BadRequestException(
+	                        "Cannot sort by '" + order.getProperty() + "'. Allowed: price, name");
+	            }
+	        }
+
+	        Sort sort = pageable.getSort().isSorted()
+	                ? Sort.by(pageable.getSort().stream()
+	                        .map(o -> o.getProperty().equals("name") ? o.ignoreCase() : o)
+	                        .toList())
+	                : Sort.by("id");
+
+	        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
 	    }
 }
