@@ -13,6 +13,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -116,5 +117,10 @@ public class GlobalExceptionHandler {
 	            Map<String, String> fieldErrors,
 	            LocalDateTime timestamp) {
 	    }
+	    
+	    @ExceptionHandler(MissingServletRequestParameterException.class)
+	    public ResponseEntity<ErrorResponse> missingParam(MissingServletRequestParameterException ex,
+	                                                      HttpServletRequest req) {
+	        return build(HttpStatus.BAD_REQUEST, "Missing parameter: " + ex.getParameterName(), req, null);
+	    }
 	}
-

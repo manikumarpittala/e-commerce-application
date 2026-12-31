@@ -68,4 +68,18 @@ public class ProductController {
 	            @RequestParam("files") List<MultipartFile> files) throws IOException {
      	        return productService.addImages(id, files);
 	    }
+	    
+	    @GetMapping("/search")
+	    public PageResponse<ProductResponseDTO> search(
+	            @RequestParam String name,
+	            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+	        return productService.search(name, pageable);
+	    }
+	    
+	    @GetMapping("/category/{categoryId}")
+	    public PageResponse<ProductResponseDTO> getByCategory(
+	            @PathVariable Long categoryId,
+	            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+	        return productService.getByCategory(categoryId, pageable);
+	    }
 }
